@@ -1,0 +1,110 @@
+from typing import Any, Tuple, Optional
+from arbol import BinaryTree
+from heroes_villanos import data_demo
+
+def cargar_personajes(arbol: BinaryTree, personajes: list[dict]) -> None:
+    for p in personajes:
+        arbol.insert(p["name"], {"is_villain": p["is_villain"]})
+
+def listar_alfabeticamente(arbol: BinaryTree) -> None:
+    def _in_order_villanos(root):
+        if root is not None:
+            _in_order_villanos(root.left)
+            if root.other_values and root.other_values.get("is_villain") is True:
+                print(root.value)
+            _in_order_villanos(root.right)
+    _in_order_villanos(arbol.root)
+
+def heroes_con_C(arbol: BinaryTree) -> None:
+    def _in_order_heroes_C(root):
+        if root is not None:
+            _in_order_heroes_C(root.left)
+            if root.other_values and root.other_values.get("is_villain") is False:
+                if isinstance(root.value, str) and root.value.startswith("C"):
+                    print(root.value)
+            _in_order_heroes_C(root.right)
+    _in_order_heroes_C(arbol.root)
+
+def contar_superheroes(arbol: BinaryTree) -> int:
+    return arbol.count_heroes()
+
+def corregir_doctor_strange(arbol: BinaryTree, prefijo_busqueda: str = "Dr", contiene: str = "Strange", nombre_correcto: str = "Doctor Strange") -> BinaryTree:
+    pares: list[Tuple[str, dict]] = []
+
+    def _in_order_collect(root):
+        if root is not None:
+            _in_order_collect(root.left)
+            pares.append((root.value, root.other_values))
+            _in_order_collect(root.right)
+
+    _in_order_collect(arbol.root)
+
+    nombre_mal: Optional[str] = None
+    for nombre, _info in pares:
+        if isinstance(nombre, str) and nombre.startswith(prefijo_busqueda) and contiene in nombre:
+            nombre_mal = nombre
+            break
+
+    nuevo = BinaryTree()
+    for nombre, info in pares:
+        if nombre_mal is not None and nombre == nombre_mal:
+            nuevo.insert(nombre_correcto, info)
+        else:
+            nuevo.insert(nombre, info)
+    if nombre_mal is not None:
+        print(f"Corregido: {nombre_mal} -> {nombre_correcto}")
+    else:
+        print("No se encontró ningún nombre a corregir.")
+
+    return nuevo
+
+def heroes_descendente(arbol: BinaryTree) -> None:
+    def _reverse_in_order_heroes(root):
+        if root is not None:
+            _reverse_in_order_heroes(root.right)
+            if root.other_values and root.other_values.get("is_villain") is False:
+                print(root.value)
+            _reverse_in_order_heroes(root.left)
+    _reverse_in_order_heroes(arbol.root)
+
+def dividir_en_bosque(arbol: BinaryTree) -> tuple[BinaryTree, BinaryTree]:
+    arbol_heroes = BinaryTree()
+    arbol_villanos = BinaryTree()
+    arbol.divide_tree(arbol_heroes, arbol_villanos) 
+    return arbol_heroes, arbol_villanos
+
+def contar_nodos(arbol: BinaryTree) -> int:
+    def _count(root) -> int:
+        return 0 if root is None else 1 + _count(root.left) + _count(root.right)
+    return _count(arbol.root)
+
+def barrido_ordenado(arbol: BinaryTree) -> None:
+    arbol.in_order() 
+
+if __name__ == "__main__":
+
+    arbol = BinaryTree()
+    cargar_personajes(arbol, data_demo)
+
+    print("\nB) Villanos (A-Z):")
+    listar_alfabeticamente(arbol)
+
+    print("\nC) Héroes que empiezan con 'C':")
+    heroes_con_C(arbol)
+
+    print("\nD) Cantidad de superhéroes:")
+    print(contar_superheroes(arbol))
+
+    print("\nE) Corregir 'Doctor Strange' usando proximidad")
+    arbol = corregir_doctor_strange(arbol)
+
+    print("\nF) Héroes (Z-A):")
+    heroes_descendente(arbol)
+
+    print("\nG) Bosque (héroes y villanos):")
+    ah, av = dividir_en_bosque(arbol)
+    print(f"  I) Héroes: {contar_nodos(ah)} nodos  |  Villanos: {contar_nodos(av)} nodos")
+    print("  II) Héroes ordenados:")
+    barrido_ordenado(ah)
+    print("  II) Villanos ordenados:")
+    barrido_ordenado(av)
