@@ -1,0 +1,143 @@
+from arbol import BinaryTree                    
+from criaturas import CRIATURAS  
+
+def cargar_arbol(registros) -> BinaryTree:
+    arbol = BinaryTree()                       
+    for i in registros:
+        arbol.insert(                          
+            i["name"],
+            {
+                "defeated_by": i.get("defeated_by"),
+                "description": "",            
+                "captured_by": None,           
+            }
+        )
+    return arbol
+
+def inorden(arbol: BinaryTree):
+    arbol.in_order()                           
+
+def descripcion(arbol: BinaryTree, nombre: str, desc: str):
+    n = arbol.search(nombre)             
+    if n: n.other_values["description"] = desc
+
+def info_talos(arbol: BinaryTree):
+    n = arbol.search("Talos")          
+    if n:
+        print(n.value, n.other_values)
+
+def top3(arbol: BinaryTree):
+    from collections import Counter
+    cnt = Counter()
+    def rec(n):
+        if not n: return
+        rec(n.left)
+        h = n.other_values.get("defeated_by")
+        if h: cnt[h] += 1
+        rec(n.right)
+    rec(arbol.root)                             
+    for heroe, c in cnt.most_common(3):
+        print(f"{heroe}: {c}")
+
+def heracles(arbol: BinaryTree):
+    def rec(n):
+        if not n: return
+        rec(n.left)
+        if (n.other_values.get("defeated_by") or "").lower() == "heracles":
+            print(n.value)
+        rec(n.right)
+    rec(arbol.root)
+
+def no_derrotadas(arbol: BinaryTree):
+    def rec(n):
+        if not n: return
+        rec(n.left)
+        if not n.other_values.get("defeated_by"):
+            print(n.value)
+        rec(n.right)
+    rec(arbol.root)
+
+def capturar(arbol: BinaryTree, criatura: str, captor: str):
+    n = arbol.search(criatura)               
+    if n: n.other_values["captured_by"] = captor
+
+def marcar_capturas(arbol: BinaryTree):
+    for nombre in ["Cerbero", "Toro de Creta", "Cierva de Cerinea", "Jabalí de Erimanto"]:
+        capturar(arbol, nombre, "Heracles")
+
+def coincidencia(arbol: BinaryTree, prefijo: str):
+    arbol.proximity_search(prefijo)           
+
+def eliminar(arbol: BinaryTree):
+    for nombre in ["Basilisco", "Sirenas"]:
+        val, _ = arbol.delete(nombre)      
+        if val: print("Eliminado:", val)
+
+def modif_aves(arbol: BinaryTree):
+    n = arbol.search("Aves del Estínfalo")   
+    if n:
+        n.other_values["defeated_by"] = "Heracles"
+        n.other_values["notes"] = "Heracles derrotó a varias"
+
+def renombrar_ladon(arbol: BinaryTree):
+    val, other = arbol.delete("Ladón")
+    if val is not None:
+        other = other or {}
+        other["renamed_from"] = "Ladón"
+        arbol.insert("Dragón Ladón", other) 
+
+def por_nivel(arbol: BinaryTree):
+    arbol.by_level()                        
+
+def capturas_heracles(arbol: BinaryTree):
+    def rec(n):
+        if not n: return
+        rec(n.left)
+        if (n.other_values.get("captured_by") or "").lower() == "heracles":
+            print(n.value)
+        rec(n.right)
+    rec(arbol.root)
+
+def main():
+    arbol = cargar_arbol(CRIATURAS)
+
+    print("\n[a] Listado Inorden:")
+    inorden(arbol)
+
+    print("\n[b] Carga de descripciones")
+    descripcion(arbol, "Talos", "Autómata de bronce que protegía Creta.")
+    descripcion(arbol, "Hidra de Lerna", "Serpiente de múltiples cabezas.")
+
+    print("\n[c] Info Talos:")
+    info_talos(arbol)
+
+    print("\n[d] Top 3 derrotadores:")
+    top3(arbol)
+
+    print("\n[e] Derrotadas por Heracles:")
+    heracles(arbol)
+
+    print("\n[f] No derrotadas:")
+    no_derrotadas(arbol)
+
+    print("\n[h] Capturas de Heracles marcadas:")
+    marcar_capturas(arbol)
+    capturas_heracles(arbol)
+
+    print("\n[i] Coincidencia 'Ja':")
+    coincidencia(arbol, "Ja")
+
+    print("\n[j] Eliminar Basilisco y Sirenas:")
+    eliminar(arbol)
+
+    print("\n[k] Se modifico Aves del EStinfalo")
+    modif_aves(arbol)
+
+    print("\n[l] Renombrar Ladón -> Dragón Ladón")
+    renombrar_ladon(arbol)
+
+    print("\n[m] Listado por nivel:")
+    por_nivel(arbol)
+
+    print("\n[n] Capturadas por Heracles:")
+    capturas_heracles(arbol)
